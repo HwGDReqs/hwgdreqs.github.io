@@ -1555,12 +1555,12 @@
       const userOS = getOS();
 
       const buttons = [
-        { type: 'windows', label: 'Windows installer', icon: 'desktop_windows', href: 'https://github.com/HwGDReqs/HwGDReqs/releases/download/0.24.0/HwGDReqs-setup.exe', isMdIcon: true, id: 'win-setup' },
-        { type: 'other', label: 'Arch Linux', icon: 'archlinux', href: 'https://github.com/HwGDReqs/HwGDReqs/releases/download/0.24.0/hwgdreqs-arch.pkg.tar.zst', isMdIcon: false, id: 'arch-setup' },
-        { type: 'windows', label: 'Online installer', icon: 'desktop_windows', href: 'https://github.com/HwGDReqs/HwGDReqs/releases/download/0.24.0/HwGDReqs-setup-online.exe', subtitle: 'Recommended', isMdIcon: true, id: 'win-online' },
-        { type: 'windows', label: 'Windows Portable', icon: 'folder_zip', href: 'https://github.com/HwGDReqs/HwGDReqs/releases/download/0.24.0/HwGDReqs-windows-portable.zip', isMdIcon: true, id: 'win-portable' },
-        { type: 'macos', label: 'Mac Intel', icon: 'apple', href: 'https://github.com/HwGDReqs/HwGDReqs/releases/download/0.24.0/HwGDReqs-MacOS-intel.dmg', isMdIcon: false, id: 'mac-intel' },
-        { type: 'macos', label: 'Mac Silicon', icon: 'apple', href: 'https://github.com/HwGDReqs/HwGDReqs/releases/download/0.24.0/HwGDReqs-MacOS-silicon.dmg', isMdIcon: false, id: 'mac-silicon' },
+        { type: 'windows', label: 'Windows installer', icon: 'desktop_windows', href: 'https://github.com/HwGDReqs/HwGDReqs/releases/download/{latest}/HwGDReqs-setup.exe', isMdIcon: true, id: 'win-setup' },
+        { type: 'other', label: 'Arch Linux', icon: 'archlinux', href: 'https://github.com/HwGDReqs/HwGDReqs/releases/download/{latest}/hwgdreqs-arch.pkg.tar.zst', isMdIcon: false, id: 'arch-setup' },
+        { type: 'windows', label: 'Online installer', icon: 'desktop_windows', href: 'https://github.com/HwGDReqs/HwGDReqs/releases/download/{latest}/HwGDReqs-setup-online.exe', subtitle: 'Recommended', isMdIcon: true, id: 'win-online' },
+        { type: 'windows', label: 'Windows Portable', icon: 'folder_zip', href: 'https://github.com/HwGDReqs/HwGDReqs/releases/download/{latest}/HwGDReqs-windows-portable.zip', isMdIcon: true, id: 'win-portable' },
+        { type: 'macos', label: 'Mac Intel', icon: 'apple', href: 'https://github.com/HwGDReqs/HwGDReqs/releases/download/{latest}/HwGDReqs-MacOS-intel.dmg', isMdIcon: false, id: 'mac-intel' },
+        { type: 'macos', label: 'Mac Silicon', icon: 'apple', href: 'https://github.com/HwGDReqs/HwGDReqs/releases/download/{latest}/HwGDReqs-MacOS-silicon.dmg', isMdIcon: false, id: 'mac-silicon' },
         { type: 'other', label: 'Alternative OS', icon: 'linux', isMdIcon: false, id: 'alt-os', isButton: true }
       ];
 
@@ -1627,7 +1627,7 @@
             document.querySelectorAll('#primaryDownloadRow [href], #secondaryDownloadRow [href]').forEach(link => {
               const href = link.getAttribute('href');
               if (href) {
-                const newHref = href.replace(/\/download\/[^/]+\//, `/download/${tag}/`);
+                const newHref = href.replace('/download/{latest}/', `/download/${tag}/`);
                 link.setAttribute('href', newHref);
               }
             });
@@ -1649,7 +1649,7 @@
                 document.querySelectorAll('#primaryDownloadRow [href], #secondaryDownloadRow [href]').forEach(link => {
                   const href = link.getAttribute('href');
                   if (href) {
-                    const newHref = href.replace(/\/download\/[^/]+\//, `/download/${tag}/`);
+                    const newHref = href.replace('/download/{latest}/', `/download/${tag}/`);
                     link.setAttribute('href', newHref);
                   }
                 });
