@@ -1555,12 +1555,12 @@
       const userOS = getOS();
 
       const buttons = [
-        { type: 'windows', label: 'Windows installer', icon: 'desktop_windows', href: 'https://github.com/HwGDReqs/HwGDReqs/releases/download/{latest}/HwGDReqs-setup.exe', isMdIcon: true, id: 'win-setup' },
-        { type: 'other', label: 'Arch Linux', icon: 'archlinux', href: 'https://github.com/HwGDReqs/HwGDReqs/releases/download/{latest}/hwgdreqs-arch.pkg.tar.zst', isMdIcon: false, id: 'arch-setup' },
-        { type: 'windows', label: 'Online installer', icon: 'desktop_windows', href: 'https://github.com/HwGDReqs/HwGDReqs/releases/download/{latest}/HwGDReqs-setup-online.exe', subtitle: 'Recommended', isMdIcon: true, id: 'win-online' },
-        { type: 'windows', label: 'Windows Portable', icon: 'folder_zip', href: 'https://github.com/HwGDReqs/HwGDReqs/releases/download/{latest}/HwGDReqs-windows-portable.zip', isMdIcon: true, id: 'win-portable' },
-        { type: 'macos', label: 'Mac Intel', icon: 'apple', href: 'https://github.com/HwGDReqs/HwGDReqs/releases/download/{latest}/HwGDReqs-MacOS-intel.dmg', isMdIcon: false, id: 'mac-intel' },
-        { type: 'macos', label: 'Mac Silicon', icon: 'apple', href: 'https://github.com/HwGDReqs/HwGDReqs/releases/download/{latest}/HwGDReqs-MacOS-silicon.dmg', isMdIcon: false, id: 'mac-silicon' },
+        { type: 'windows', label: 'Windows installer', icon: 'desktop_windows', href: 'https://github.com/HwGDReqs/HwGDReqs/releases/download/LATEST/HwGDReqs-setup.exe', isMdIcon: true, id: 'win-setup' },
+        { type: 'other', label: 'Arch Linux', icon: 'archlinux', href: 'https://github.com/HwGDReqs/HwGDReqs/releases/download/LATEST/hwgdreqs-arch.pkg.tar.zst', isMdIcon: false, id: 'arch-setup' },
+        { type: 'windows', label: 'Online installer', icon: 'desktop_windows', href: 'https://github.com/HwGDReqs/HwGDReqs/releases/download/LATEST/HwGDReqs-setup-online.exe', subtitle: 'Recommended', isMdIcon: true, id: 'win-online' },
+        { type: 'windows', label: 'Windows Portable', icon: 'folder_zip', href: 'https://github.com/HwGDReqs/HwGDReqs/releases/download/LATEST/HwGDReqs-windows-portable.zip', isMdIcon: true, id: 'win-portable' },
+        { type: 'macos', label: 'Mac Intel', icon: 'apple', href: 'https://github.com/HwGDReqs/HwGDReqs/releases/download/LATEST/HwGDReqs-MacOS-intel.dmg', isMdIcon: false, id: 'mac-intel' },
+        { type: 'macos', label: 'Mac Silicon', icon: 'apple', href: 'https://github.com/HwGDReqs/HwGDReqs/releases/download/LATEST/HwGDReqs-MacOS-silicon.dmg', isMdIcon: false, id: 'mac-silicon' },
         { type: 'other', label: 'Alternative OS', icon: 'linux', isMdIcon: false, id: 'alt-os', isButton: true }
       ];
 
@@ -1612,6 +1612,20 @@
 
       const base = 'https://api.github.com/repos/hwgdreqs/hwgdreqs';
 
+      function applyReleaseTag(tag) {
+        if (versionBadge) {
+          versionBadge.label = tag;
+          versionBadge.setAttribute('label', tag);
+        }
+        buttons.forEach(btn => {
+          if (!btn.href) return;
+          const element = document.getElementById(btn.id);
+          if (!element) return;
+          btn.href = btn.href.replace('/download/LATEST/', `/download/${tag}/`);
+          element.href = btn.href;
+        });
+      }
+
       fetch(base + '/releases/latest')
         .then(r => {
           if (!r.ok) throw new Error('latest release fetch failed');
@@ -1619,18 +1633,7 @@
         })
         .then(latest => {
           if (latest && latest.tag_name) {
-            if (versionBadge) {
-              versionBadge.label = latest.tag_name;
-              versionBadge.setAttribute('label', latest.tag_name);
-            }
-            const tag = latest.tag_name;
-            document.querySelectorAll('#primaryDownloadRow [href], #secondaryDownloadRow [href]').forEach(link => {
-              const href = link.getAttribute('href');
-              if (href) {
-                const newHref = href.replace('/download/{latest}/', `/download/${tag}/`);
-                link.setAttribute('href', newHref);
-              }
-            });
+            applyReleaseTag(latest.tag_name);
           }
         })
         .catch(() => {
@@ -1641,18 +1644,7 @@
               const sorted = data.sort((a, b) => new Date(b.published_at) - new Date(a.published_at));
               const latest = sorted[0];
               if (latest && latest.tag_name) {
-                if (versionBadge) {
-                  versionBadge.label = latest.tag_name;
-                  versionBadge.setAttribute('label', latest.tag_name);
-                }
-                const tag = latest.tag_name;
-                document.querySelectorAll('#primaryDownloadRow [href], #secondaryDownloadRow [href]').forEach(link => {
-                  const href = link.getAttribute('href');
-                  if (href) {
-                    const newHref = href.replace('/download/{latest}/', `/download/${tag}/`);
-                    link.setAttribute('href', newHref);
-                  }
-                });
+                applyReleaseTag(latest.tag_name);
               }
             })
             .catch(() => { });
