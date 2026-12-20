@@ -125,8 +125,12 @@
     *::before,
     *::after {
       box-sizing: border-box;
-      margin: 0;
-      padding: 0;
+      /* margin: 0; */
+      /* padding: 0; */
+    }
+
+    md-dialog {
+      margin: auto;
     }
 
     body {
@@ -958,6 +962,18 @@
     </div>
   </md-dialog>
 
+  <md-dialog id="archPopup">
+    <div slot="headline">Install from the AUR</div>
+    <form slot="content" id="archForm" method="dialog">
+      <p>For Arch Linux, install from the AUR with yay, or paru, or whatever :wilted_rose:</p>
+      <code>yay -S hwgdreqs</code>
+    </form>
+    <div slot="actions">
+      <md-text-button id="archDownloadBtn">Download package anyway</md-text-button>
+      <md-text-button id="closeArchPopupBtn" form="archForm">Close</md-text-button>
+    </div>
+  </md-dialog>
+
   <main class="content">
     <section id="panel-main" role="tabpanel" aria-labelledby="tab-main" class="tab-panel" data-panel="main">
       <h1>HwGDReqs</h1>
@@ -1676,36 +1692,9 @@
             downloadCountBadge.setAttribute('label', '? total downloads');
           }
         });
-      function centerMdDialog(mdDialog) {
-        const inner = mdDialog.shadowRoot && mdDialog.shadowRoot.querySelector('dialog');
-        if (!inner || !inner.open) return;
-        inner.style.setProperty('position', 'fixed', 'important');
-        inner.style.setProperty('margin', '0', 'important');
-        inner.style.setProperty('top', '50%', 'important');
-        inner.style.setProperty('left', '50%', 'important');
-        inner.style.setProperty('transform', 'translate(-50%, -50%)', 'important');
-      }
-
-      document.querySelectorAll('md-dialog').forEach(function (mdDialog) {
-        const run = function () { centerMdDialog(mdDialog); };
-        mdDialog.addEventListener('open', function () {
-          run();
-          requestAnimationFrame(run);
-        });
-        mdDialog.addEventListener('opened', run);
-        new MutationObserver(run).observe(mdDialog, {
-          attributes: true,
-          attributeFilter: ['open'],
-        });
-      });
-
-      window.addEventListener('resize', function () {
-        document.querySelectorAll('md-dialog[open]').forEach(centerMdDialog);
-      });
       const macPopup = document.getElementById('macQuarantinePopup');
       const macCmd = document.getElementById('macQuarantineCmd');
       const copyMacBtn = document.getElementById('copyMacQuarantineBtn');
-      const closeMacBtn = document.getElementById('closeMacPopupBtn');
 
       function openMacPopup(appPath) {
         macCmd.textContent = `xattr -r com.apple.quarantine ${appPath || '/Applications/HwGDReqs.app'}`;
@@ -1713,14 +1702,6 @@
           macPopup.show();
         } else {
           macPopup.open = true;
-        }
-      }
-
-      function closeMacPopup() {
-        if (typeof macPopup.close === 'function') {
-          macPopup.close();
-        } else {
-          macPopup.open = false;
         }
       }
 
@@ -1759,10 +1740,33 @@
         }
       });
 
-      closeMacBtn.addEventListener('click', closeMacPopup);
+      const archPopup = document.getElementById('archPopup');
+      const archDownloadBtn = document.getElementById('archDownloadBtn');
+
+      document.addEventListener('click', function (e) {
+        const archBtn = e.target.closest('#arch-setup');
+        if (!archBtn) return;
+        e.preventDefault();
+        if (typeof archPopup.show === 'function') {
+          archPopup.show();
+        } else {
+          archPopup.open = true;
+        }
+      });
+
+      archDownloadBtn.addEventListener('click', function () {
+        const archBtn = document.getElementById('arch-setup');
+        if (archBtn) {
+          window.open(archBtn.href, '_blank', 'noopener,noreferrer');
+        }
+        if (typeof archPopup.close === 'function') {
+          archPopup.close();
+        } else {
+          archPopup.open = false;
+        }
+      });
 
       const altPopup = document.getElementById('altPopup');
-      const altCloseBtn = document.getElementById('closePopupBtn');
       const altCopyBtn = document.getElementById('copyCmdBtn');
       const altCmdEl = document.getElementById('altCmd');
 
@@ -1775,14 +1779,6 @@
           } else {
             altPopup.open = true;
           }
-        }
-      });
-
-      altCloseBtn.addEventListener('click', function () {
-        if (typeof altPopup.close === 'function') {
-          altPopup.close();
-        } else {
-          altPopup.open = false;
         }
       });
 
